@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArchVision AI &mdash; Architectural Concept Generator</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-text">
+        <div class="brand-name">ArchVision AI</div>
+        <div class="brand-tag">Architectural Concept Generation</div>
+      </div>
+    </div>
+    <a href="#" class="btn btn-outline" id="nav-restart">Start Questionnaire</a>
+  </div>
+</header>
+
+<main class="page-container">
+  <section class="hero">
+    <div class="container hero-inner">
+      <h1>From brief to concept.</h1>
+      <p class="hero-sub">Complete the guided architectural questionnaire. We convert your answers into a structured design brief, an image-generation prompt, and downloadable PDF and DOCX design reports.</p>
+    </div>
+  </section>
+
+  <form id="questionnaire" class="questionnaire" novalidate>
+    <div class="container">
+      <!-- Progress -->
+      <div class="progress-wrap">
+        <div class="progress-label" id="progress-label">Section 1 of 7 &mdash; Site</div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width: 0%"></div></div>
+        <div class="step-caps" id="step-caps"></div>
+      </div>
+
+      <!-- Steps -->
+      <div class="steps" id="steps">
+
+        <!-- Step 1: Site -->
+        <div class="step" data-step="1">
+          <div class="step-header">
+            <span class="step-number">01</span>
+            <h2 class="step-title">Site</h2>
+            <p class="step-desc">Tell us about your plot and its context.</p>
+          </div>
+          <div class="step-body grid grid-2">
+            <div class="field">
+              <label>Plot Width <span class="req">*</span></label>
+              <input type="number" name="site_plot_width" step="0.1" min="0" placeholder="e.g. 15" required>
+            </div>
+            <div class="field">
+              <label>Plot Depth <span class="req">*</span></label>
+              <input type="number" name="site_plot_depth" step="0.1" min="0" placeholder="e.g. 30" required>
+            </div>
+            <div class="field">
+              <label>Unit <span class="req">*</span></label>
+              <select name="site_unit" required>
+                <option value="meters">Meters</option>
+                <option value="feet">Feet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Plot Shape <span class="req">*</span></label>
+              <select name="site_shape" required>
+                <option value="rectangular">Rectangular</option>
+                <option value="square">Square</option>
+                <option value="irregular">Irregular</option>
+                <option value="triangular">Triangular</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Land Level <span class="req">*</span></label>
+              <select name="site_land_level" required onchange="toggleSlope(this)">
+                <option value="level">Level</option>
+                <option value="sloping">Sloping</option>
+              </select>
+            </div>
+            <div class="field slope-field" id="field_site_slope_direction" style="display:none;">
+              <label>Slope Direction</label>
+              <select name="site_slope_direction">
+                <option value="front">Front</option>
+                <option value="back">Back</option>
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Soil Type <span class="req">*</span></label>
+              <select name="site_soil_type" required>
+                <option value="unknown">Unknown</option>
+                <option value="clay">Clay</option>
+                <option value="sandy">Sandy</option>
+                <option value="rocky">Rocky</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Soil Test Available?</label>
+              <select name="site_soil_test_available">
+                <option value="">Select Yes or No</option>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Road Access <span class="req">*</span></label>
+              <input type="text" name="site_road_access" placeholder="e.g. Public road on north side" required>
+            </div>
+            <div class="field full">
+              <label>Site Constraints</label>
+              <textarea name="site_site_constraints" placeholder="e.g. trees, easements, setbacks, flood zone"></textarea>
+            </div>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn-outline" id="btn-next-1">Next &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Building -->
+        <div class="step" data-step="2">
+          <div class="step-header">
+            <span class="step-number">02</span>
+            <h2 class="step-title">Building</h2>
+            <p class="step-desc">Building type, scale, room requirements, layout and parking.</p>
+          </div>
+          <div class="step-body grid grid-2">
+
+            <!-- Building Type & Scale -->
+            <div class="field-group full">
+              <h3 class="group-title">Building Type &amp; Scale</h3>
+              <div class="grid grid-2">
+                <div class="field">
+                  <label>Building Type <span class="req">*</span></label>
+                  <select name="building_type" required>
+                    <option value="">Select building type</option>
+                    <option value="independent_house">Independent house</option>
+                    <option value="villa">Villa</option>
+                    <option value="mansion">Mansion</option>
+                    <option value="apartment_building">Apartment building</option>
+                    <option value="duplex">Duplex</option>
+                    <option value="townhouse">Townhouse</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Number of Floors <span class="req">*</span></label>
+                  <select name="building_num_floors" required onchange="updateFloorOptions(this)">
+                    <option value="">Select floors</option>
+                    <option value="ground_only">Ground floor only</option>
+                    <option value="g_plus_1">G+1</option>
+                    <option value="g_plus_2">G+2</option>
+                    <option value="g_plus_3">G+3</option>
+                    <option value="other_custom">Other / custom</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Room Requirements -->
+            <div class="field-group">
+              <h3 class="group-title">Room Requirements</h3>
+              <div class="grid grid-2">
+                <div class="field">
+                  <label>Bedrooms</label>
+                  <input type="number" name="building_bedrooms" min="0" value="0">
+                </div>
+                <div class="field">
+                  <label>Master Bedrooms</label>
+                  <input type="number" name="building_master_bedrooms" min="0" value="0">
+                </div>
+                <div class="field">
+                  <label>Bathrooms</label>
+                  <input type="number" name="building_bathrooms" min="0" value="0">
+                </div>
+                <div class="field">
+                  <label>Living Rooms</label>
+                  <input type="number" name="building_living_rooms" min="0" value="0">
+                </div>
+                <div class="field">
+                  <label>Dining Rooms</label>
+                  <input type="number" name="building_dining_rooms" min="0" value="0">
+                </div>
+                <div class="field">
+                  <label>Guest Rooms</label>
+                  <input type="number" name="building_guest_rooms" min="0" value="0">
+                </div>
+                <div class="field">
+                  <label>Study Rooms</label>
+                  <input type="number" name="building_study_rooms" min="0" value="0">
+                </div>
+                <div class="field">
+                  <label>Storage Rooms</label>
+                  <input type="number" name="building_storage_rooms" min="0" value="0">
+                </div>
+                <div class="field">
+                  <label>Prayer Rooms</label>
+                  <input type="number" name="building_prayer_rooms" min="0" value="0">
+                </div>
+                <div class="field">
+                  <label>Home Theatres</label>
+                  <input type="number" name="building_home_theatres" min="0" value="0">
+                </div>
+                <div class="field">
+                  <label>Other Rooms (count)</label>
+                  <input type="number" name="building_other_rooms" min="0" value="0" onchange="toggleOtherRoomsDesc(this)">
+                </div>
+                <div class="field full" id="field_building_other_rooms_desc" style="display:none;">
+                  <label>Other Rooms Description</label>
+                  <textarea name="building_other_rooms_desc" placeholder="Describe the other rooms&hellip;"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floor Allocation -->
+            <div class="field-group" id="field_building_floor_allocation" style="display:none;">
+              <h3 class="group-title">Floor Allocation</h3>
+              <p class="group-desc">Assign major rooms to floors. Only floors available for your selected building height are shown.</p>
+              <div class="grid grid-2">
+                <div class="field">
+                  <label>Master Bedroom Floor</label>
+                  <select name="building_floor_master_bedroom">
+                    <option value="">Not specified</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Guest Bedroom Floor</label>
+                  <select name="building_floor_guest_bedroom">
+                    <option value="">Not specified</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Living Room Floor</label>
+                  <select name="building_floor_living_room">
+                    <option value="">Not specified</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Kitchen Floor</label>
+                  <select name="building_floor_kitchen">
+                    <option value="">Not specified</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Parking -->
+            <div class="field-group">
+              <h3 class="group-title">Parking</h3>
+              <div class="grid grid-2">
+                <div class="field">
+                  <label>Parking Needed?</label>
+                  <select name="building_parking_needed" onchange="toggleParkingFields(this)">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field" id="field_building_parking_cars" style="display:none;">
+                  <label>Number of Cars</label>
+                  <input type="number" name="building_parking_cars" min="0" value="0">
+                </div>
+                <div class="field" id="field_building_parking_type" style="display:none;">
+                  <label>Parking Type</label>
+                  <select name="building_parking_type">
+                    <option value="covered">Covered</option>
+                    <option value="open">Open</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Garage Required?</label>
+                  <select name="building_garage_required">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Special Requirements -->
+            <div class="field full">
+              <label>Special Requirements</label>
+              <textarea name="building_special_requirements" placeholder="Any additional spaces or unusual building requirements&hellip;"></textarea>
+            </div>
+
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn-outline" id="btn-prev-2">&larr; Back</button>
+            <button type="button" class="btn" id="btn-next-2">Next &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Kitchen and Living -->
+        <div class="step" data-step="3">
+          <div class="step-header">
+            <span class="step-number">03</span>
+            <h2 class="step-title">Kitchen & Living</h2>
+            <p class="step-desc">Kitchen, living and dining layout preferences and spatial relationships.</p>
+          </div>
+          <div class="step-body grid grid-2">
+
+            <!-- Kitchen Requirements -->
+            <div class="field-group">
+              <h3 class="group-title">Kitchen Requirements</h3>
+              <div class="grid grid-2">
+                <div class="field">
+                  <label>Number of Kitchens <span class="req">*</span></label>
+                  <input type="number" name="kitchen_living_num_kitchens" min="1" value="1" required onchange="updateKitchenDetails(this)">
+                </div>
+                <div class="field">
+                  <label>Kitchen Arrangement <span class="req">*</span></label>
+                  <select name="kitchen_living_kitchen_arrangement" required>
+                    <option value="">Select arrangement</option>
+                    <option value="open">Open kitchen</option>
+                    <option value="closed">Closed kitchen</option>
+                    <option value="semi_open">Semi-open kitchen</option>
+                    <option value="mixed">Mixed arrangements</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Separate Dirty Kitchen?</label>
+                  <select name="kitchen_living_separate_dirty_kitchen" onchange="toggleDirtyKitchenDetails(this)">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field" id="field_kitchen_dirty_details" style="display:none;">
+                  <label>Dirty Kitchen Description</label>
+                  <textarea name="kitchen_living_dirty_kitchen_desc" placeholder="Describe the dirty kitchen (location, size, purpose)&hellip;"></textarea>
+                </div>
+                <div class="field">
+                  <label>Separate Preparation Kitchen?</label>
+                  <select name="kitchen_living_separate_prep_kitchen">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Pantry Required?</label>
+                  <select name="kitchen_living_pantry" onchange="togglePantryDetails(this)">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field" id="field_kitchen_pantry_details" style="display:none;">
+                  <label>Pantry Description</label>
+                  <textarea name="kitchen_living_pantry_desc" placeholder="Describe the pantry (walk-in, reach-in, size)&hellip;"></textarea>
+                </div>
+                <div class="field">
+                  <label>Kitchen Island?</label>
+                  <select name="kitchen_living_island">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Breakfast Counter?</label>
+                  <select name="kitchen_living_breakfast_counter">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Preferred Kitchen Location</label>
+                  <select name="kitchen_living_preferred_location">
+                    <option value="">Not specified</option>
+                    <option value="ground">Ground floor</option>
+                    <option value="first">First floor</option>
+                    <option value="second">Second floor</option>
+                    <option value="other">Other / custom</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Connect Directly to Dining?</label>
+                  <select name="kitchen_living_connect_dining">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label>Additional Kitchen Requirements</label>
+                  <textarea name="kitchen_living_kitchen_additional" placeholder="Any additional kitchen requirements&hellip;"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Multiple Kitchen Details -->
+            <div class="field-group" id="field_kitchen_multiple_details" style="display:none;">
+              <h3 class="group-title">Individual Kitchen Details</h3>
+              <p class="group-desc">Describe each kitchen separately. Do not assume all kitchens have the same arrangement.</p>
+              <div id="kitchen_details_container"></div>
+            </div>
+
+            <!-- Living and Dining Requirements -->
+            <div class="field-group">
+              <h3 class="group-title">Living &amp; Dining Requirements</h3>
+              <div class="grid grid-2">
+                <div class="field">
+                  <label>Formal Living Room Required?</label>
+                  <select name="kitchen_living_formal_living_room">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Separate Family Living Room Required?</label>
+                  <select name="kitchen_living_family_living_room">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Number of Dining Areas</label>
+                  <input type="number" name="kitchen_living_num_dining_areas" min="0" value="0">
+                </div>
+                <div class="field">
+                  <label>Formal Dining Room Required?</label>
+                  <select name="kitchen_living_formal_dining_room">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Separate Family Dining Area Required?</label>
+                  <select name="kitchen_living_family_dining_area">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Double-Height Living Room Desired?</label>
+                  <select name="kitchen_living_double_height_living">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Open-Plan Living and Dining?</label>
+                  <select name="kitchen_living_open_plan_living_dining">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Preferred Floor for Main Living Area</label>
+                  <select name="kitchen_living_main_living_floor">
+                    <option value="">Not specified</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Separate Guest Sitting Area?</label>
+                  <select name="kitchen_living_guest_sitting_area">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label>Additional Living &amp; Dining Requirements</label>
+                  <textarea name="kitchen_living_living_additional" placeholder="Any additional living and dining requirements&hellip;"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Spatial Relationships -->
+            <div class="field-group">
+              <h3 class="group-title">Spatial Relationships</h3>
+              <div class="grid grid-2">
+                <div class="field">
+                  <label>Kitchen Connected to Dining Room?</label>
+                  <select name="kitchen_living_spatial_kitchen_dining">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Kitchen Connected to Utility/Laundry?</label>
+                  <select name="kitchen_living_spatial_kitchen_utility">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Living Room Connected to Dining Area?</label>
+                  <select name="kitchen_living_spatial_living_dining">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Guest Living Separated from Private Areas?</label>
+                  <select name="kitchen_living_spatial_guest_private">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Direct Access from Living to Garden/Outdoor?</label>
+                  <select name="kitchen_living_spatial_living_outdoor">
+                    <option value="">Select Yes or No</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn-outline" id="btn-prev-3">&larr; Back</button>
+            <button type="button" class="btn" id="btn-next-3">Next &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Architecture -->
+        <div class="step" data-step="4">
+          <div class="step-header">
+            <span class="step-number">04</span>
+            <h2 class="step-title">Architecture</h2>
+            <p class="step-desc">Style, roof, entrance and facade preferences.</p>
+          </div>
+          <div class="step-body grid grid-2">
+            <div class="field">
+              <label>Architectural Style <span class="req">*</span></label>
+              <select name="architecture_style" required>
+                <option value="contemporary">Contemporary</option>
+                <option value="modern">Modern</option>
+                <option value="minimalist">Minimalist</option>
+                <option value="traditional">Traditional</option>
+                <option value="colonial">Colonial</option>
+                <option value="mediterranean">Mediterranean</option>
+                <option value="industrial">Industrial</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Roof Type <span class="req">*</span></label>
+              <select name="architecture_roof_type" required>
+                <option value="flat">Flat Roof</option>
+                <option value="pitched">Pitched Roof</option>
+                <option value="gable">Gable Roof</option>
+                <option value="hip">Hip Roof</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Entrance Position</label>
+              <select name="architecture_entrance_position">
+                <option value="central">Central Entrance</option>
+                <option value="offset">Offset Entrance</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Symmetry</label>
+              <select name="architecture_symmetry">
+                <option value="symmetrical">Symmetrical</option>
+                <option value="asymmetrical">Asymmetrical</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Balconies?</label>
+              <select name="architecture_balconies">
+                <option value="">Select Yes or No</option>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Terrace?</label>
+              <select name="architecture_terrace">
+                <option value="">Select Yes or No</option>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Garage?</label>
+              <select name="architecture_garage">
+                <option value="">Select Yes or No</option>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Facade Preferences</label>
+              <textarea name="architecture_facade_preferences" placeholder="Desired materials, colours, texture&hellip;"></textarea>
+            </div>
+            <div class="field full">
+              <label>Reference Image Upload (placeholder)</label>
+              <div class="upload-placeholder">
+                <p>No image upload provider connected in MVP.</p>
+                <p class="muted">Describe your reference instead in Facade Preferences above.</p>
+              </div>
+            </div>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn-outline" id="btn-prev-4">&larr; Back</button>
+            <button type="button" class="btn" id="btn-next-4">Next &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 5: Windows and Lighting -->
+        <div class="step" data-step="5">
+          <div class="step-header">
+            <span class="step-number">05</span>
+            <h2 class="step-title">Windows &amp; Lighting</h2>
+            <p class="step-desc">Glazing, daylight and privacy preferences.</p>
+          </div>
+          <div class="step-body grid grid-2">
+            <div class="field">
+              <label>Window Sizes</label>
+              <select name="windows_window_sizes">
+                <option value="small">Small</option>
+                <option value="medium">Medium</option>
+                <option value="large">Large</option>
+                <option value="mixed">Mixed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Floor-to-Ceiling Glazing?</label>
+              <select name="windows_floor_to_ceiling_glazing">
+                <option value="">Select Yes or No</option>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Skylights?</label>
+              <select name="windows_skylights">
+                <option value="">Select Yes or No</option>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Visible Interiors?</label>
+              <select name="windows_visible_interiors">
+                <option value="">Select Yes or No</option>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Privacy</label>
+              <select name="windows_privacy">
+                <option value="high">High</option>
+                <option value="moderate">Moderate</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Natural Lighting Priority</label>
+              <select name="windows_natural_lighting">
+                <option value="high">High</option>
+                <option value="moderate">Moderate</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn-outline" id="btn-prev-5">&larr; Back</button>
+            <button type="button" class="btn" id="btn-next-5">Next &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 6: Construction Preferences -->
+        <div class="step" data-step="6">
+          <div class="step-header">
+            <span class="step-number">06</span>
+            <h2 class="step-title">Construction Preferences</h2>
+            <p class="step-desc">Materiality and desired architectural features.</p>
+          </div>
+          <div class="step-body grid grid-2">
+            <div class="field">
+              <label>Primary Material</label>
+              <select name="construction_material">
+                <option value="unknown">Unknown</option>
+                <option value="concrete">Concrete</option>
+                <option value="steel">Steel</option>
+                <option value="timber">Timber</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Desired Cantilevers?</label>
+              <div class="note">Architectural feature only &mdash; not a structural requirement.</div>
+              <select name="construction_cantilevers">
+                <option value="">Select Yes or No</option>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Exposed Beams?</label>
+              <div class="note">Architectural feature only &mdash; no beam sizes inferred.</div>
+              <select name="construction_exposed_beams">
+                <option value="">Select Yes or No</option>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Wide Spans?</label>
+              <div class="note">Architectural feature only &mdash; no load calculations.</div>
+              <select name="construction_wide_spans">
+                <option value="">Select Yes or No</option>
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Other Architectural Features</label>
+              <textarea name="construction_other_features" placeholder="Any additional design intent&hellip;"></textarea>
+            </div>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn-outline" id="btn-prev-6">&larr; Back</button>
+            <button type="button" class="btn" id="btn-next-6">Next &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 7: Budget and Additional Requirements -->
+        <div class="step" data-step="7">
+          <div class="step-header">
+            <span class="step-number">07</span>
+            <h2 class="step-title">Budget &amp; Additional</h2>
+            <p class="step-desc">Budget range and any other requirements.</p>
+          </div>
+          <div class="step-body grid grid-2">
+            <div class="field">
+              <label>Budget Range</label>
+              <input type="text" name="budget_range" placeholder="e.g. $200k&ndash;$350k">
+            </div>
+            <div class="field">
+              <label>Currency</label>
+              <input type="text" name="budget_currency" placeholder="e.g. USD">
+            </div>
+            <div class="field full">
+              <label>Additional Requirements</label>
+              <textarea name="additional_requirements" placeholder="Any other notes for the design brief&hellip;"></textarea>
+            </div>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn-outline" id="btn-prev-7">&larr; Back</button>
+            <button type="button" class="btn" id="btn-next-7">Next &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 8: Custom Design Instructions -->
+        <div class="step" data-step="8">
+          <div class="step-header">
+            <span class="step-number">08</span>
+            <h2 class="step-title">Custom Design Instructions</h2>
+            <p class="step-desc">Describe your desired design in your own words. These instructions will be combined with your questionnaire answers to generate the final image prompt.</p>
+          </div>
+          <div class="step-body grid grid-2">
+            <div class="field full">
+              <label>Custom Design Instructions</label>
+              <textarea name="custom_design_instructions" rows="8" placeholder="Describe your desired design in your own words. For example: &ldquo;Design a luxurious horizontally proportioned mansion with a grand central entrance, large symmetrical windows, a double-height entrance foyer and a garden-facing living area.&rdquo;"></textarea>
+            </div>
+            <div class="field-group full">
+              <h3 class="group-title">Example Instructions</h3>
+              <p class="group-desc">Click an example to insert it into the text area above.</p>
+              <div class="example-chips">
+                <button type="button" class="example-chip" data-text="Design a luxurious horizontally proportioned mansion with a grand central entrance, large symmetrical windows, a double-height entrance foyer and a garden-facing living area.">Luxury Mansion</button>
+                <button type="button" class="example-chip" data-text="Create a minimalist contemporary home with clean lines, floor-to-ceiling glass walls, an open-plan living kitchen and a flat roof with a rooftop terrace.">Minimalist Contemporary</button>
+                <button type="button" class="example-chip" data-text="Design a traditional villa with pitched roof, exposed timber beams, wrap-around verandas, symmetrical facade and warm natural materials throughout.">Traditional Villa</button>
+                <button type="button" class="example-chip" data-text="Create a modern apartment building with cantilevered balconies, large windows, mixed-material facade and private outdoor spaces for each unit.">Modern Apartments</button>
+                <button type="button" class="example-chip" data-text="Design a sustainable home with solar orientation, rainwater harvesting, cross-ventilation, green roof and natural timber and stone materials.">Sustainable Home</button>
+              </div>
+            </div>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn-outline" id="btn-prev-8">&larr; Back</button>
+            <button type="button" class="btn" id="btn-finish">Generate Report &rarr;</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="form-error" class="form-error" style="display:none;"></div>
+    </div>
+  </form>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-note">ArchVision AI &mdash; Concept design tool. Not a structural engineering document.</div>
+  </div>
+</footer>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

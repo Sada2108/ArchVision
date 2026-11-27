@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArchVision AI &mdash; Design Report</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-text">
+        <div class="brand-name">ArchVision AI</div>
+        <div class="brand-tag">Architectural Concept Generation</div>
+      </div>
+    </div>
+    <a href="/" class="btn btn-outline" id="nav-back">&larr; New Project</a>
+  </div>
+</header>
+
+<main class="page-container">
+  <section class="hero">
+    <div class="container hero-inner">
+      <h1>Your Design Report</h1>
+      <p class="hero-sub">Review your architectural brief, customize the image prompt, and download PDF and DOCX reports.</p>
+    </div>
+  </section>
+
+  <div class="container results-wrap">
+    <div class="results-col results-col-main">
+      <div class="card">
+        <h2>Image Generation Prompt</h2>
+        <div class="prompt-actions" style="margin-bottom:10px; display:flex; gap:10px; align-items:center;">
+          <label class="muted" style="font-size:12px; margin:0;">Editable prompt:</label>
+          <button type="button" id="btn-reset-prompt" class="btn btn-outline" style="padding:6px 12px; font-size:12px;">Reset to original</button>
+        </div>
+        <textarea id="prompt-edit" class="prompt-box" rows="6" placeholder="Generating prompt&hellip;"></textarea>
+        <p id="prompt-source" class="muted" style="font-size:11px; margin-top:6px;">Original AI-generated prompt from your questionnaire answers.</p>
+        <button type="button" id="btn-regenerate" class="btn" style="margin-top:10px;">Regenerate Reports with Edited Prompt</button>
+      </div>
+
+      <div class="card image-card">
+        <h2>Concept Image</h2>
+        <div id="image-container" class="image-placeholder">
+          <div class="placeholder-inner">
+            <p class="muted" id="image-message">No image generated yet. Click below to create your architectural concept image.</p>
+          </div>
+        </div>
+        <img id="result-image" class="result-image" style="display:none;">
+        <div class="image-actions" style="display:flex; gap:8px; justify-content:center; margin-top:10px;">
+          <button type="button" id="btn-generate-image" class="btn" style="padding:10px 20px;">
+            Generate Architectural Image
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-col results-col-sidebar">
+      <div class="card download-card">
+        <h2>Download Reports</h2>
+        <p class="muted">Professional PDF and editable DOCX design reports. Reports include your custom instructions and the final image prompt.</p>
+        <a id="download-pdf" class="btn btn-download" style="display:none;">
+          <span class="dl-icon">PDF</span> Download PDF Report
+        </a>
+        <a id="download-docx" class="btn btn-download" style="display:none;">
+          <span class="dl-icon">DOCX</span> Download DOCX Report
+        </a>
+        <p id="image-status" class="muted status-note" style="margin-top:10px;"></p>
+      </div>
+
+      <div class="card info-card">
+        <h2>What&rsquo;s included</h2>
+        <ul class="checklist">
+          <li>Project overview</li>
+          <li>Site analysis</li>
+          <li>Room &amp; space requirements</li>
+          <li>Architectural concept</li>
+          <li>Structural considerations</li>
+          <li>Assumptions</li>
+          <li>Missing / unknown information</li>
+          <li>Custom design instructions</li>
+          <li>Image generation prompt</li>
+          <li>Engineering disclaimer</li>
+        </ul>
+        <p class="muted disclaimer-note">This report is an AI-generated concept summary. It is not a structural engineering document. Verify all engineering information with a licensed professional before construction.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-note">ArchVision AI &mdash; Concept design tool. Not a structural engineering document.</div>
+  </div>
+</footer>
+
+<script>
+window.APP_STATE = {};
+</script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
